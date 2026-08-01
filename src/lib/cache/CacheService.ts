@@ -10,6 +10,8 @@ export class CacheService {
   private readonly CACHE_PREFIX = 'football:';
   private readonly DEFAULT_TTL = 300; // 5 minutes
   private redis: Redis;
+  private certificateWarningShown = false;
+  private memoryCache = new Map<string, CacheEntry<unknown>>();
 
   constructor() {
     this.redis = new Redis({
@@ -25,16 +27,30 @@ export class CacheService {
       timestamp: Date.now(),
       ttl: ttl * 1000
     };
+    this.memoryCache.set(fullKey, entry as CacheEntry<unknown>);
+
     try {
       await this.redis.setex(fullKey, ttl, JSON.stringify(entry));
       console.log(`✅ Cached: ${fullKey} (TTL: ${ttl}s)`);
     } catch (error) {
-      console.error(`❌ Cache set error for ${fullKey}:`, error);
+      if (isCertificateError(error)) {
+        this.warnCertificateIssueOnce();
+      } else {
+        console.error(`❌ Cache set error for ${fullKey}:`, error);
+      }
     }
   }
 
   async get<T>(key: string): Promise<T | null> {
     const fullKey = `${this.CACHE_PREFIX}${key}`;
+    const memoryEntry = this.memoryCache.get(fullKey) as CacheEntry<T> | undefined;
+    if (memoryEntry) {
+      if (Date.now() - memoryEntry.timestamp <= memoryEntry.ttl) {
+        return memoryEntry.data;
+      }
+      this.memoryCache.delete(fullKey);
+    }
+
     try {
       const value = await this.redis.get(fullKey);
       if (!value) return null;
@@ -57,9 +73,21 @@ export class CacheService {
 
       return entry.data;
     } catch (error) {
-      console.error(`❌ Cache get error for ${fullKey}:`, error);
+      if (isCertificateError(error)) {
+        this.warnCertificateIssueOnce();
+      } else {
+        console.error(`❌ Cache get error for ${fullKey}:`, error);
+      }
       return null;
     }
+  }
+
+  private warnCertificateIssueOnce(): void {
+    if (this.certificateWarningShown) return;
+    this.certificateWarningShown = true;
+    console.warn(
+      '⚠️ Redis cache unavailable: local TLS certificate verification failed. Continuing without cache.'
+    );
   }
 
   async invalidate(pattern: string): Promise<void> {
@@ -86,3 +114,16 @@ export class CacheService {
 }
 
 export const cacheService = new CacheService(); 
+
+function isCertificateError(error: unknown): boolean {
+  const errorWithCause = error as { cause?: unknown };
+  const text = [
+    error instanceof Error ? error.message : String(error),
+    errorWithCause?.cause instanceof Error ? errorWithCause.cause.message : String(errorWithCause?.cause ?? ''),
+  ].join(' ');
+
+  return (
+    text.includes('UNABLE_TO_VERIFY_LEAF_SIGNATURE') ||
+    text.includes('unable to verify the first certificate')
+  );
+}

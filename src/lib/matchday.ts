@@ -1,4 +1,5 @@
 import type { Match } from '@/types/predictions';
+import { FOOTBALL_SEASON_LABEL } from '@/lib/season';
 
 const UPCOMING_STATUSES = ['SCHEDULED', 'TIMED'] as const;
 
@@ -23,12 +24,9 @@ export function isLeagueSeasonComplete(
   return currentMatchday - 1 >= maxMd;
 }
 
-/** Football season label e.g. "2025/2026" (Aug–Jul). */
-export function getFootballSeasonLabel(referenceDate = new Date()): string {
-  const year = referenceDate.getFullYear();
-  const month = referenceDate.getMonth();
-  if (month >= 7) return `${year}/${year + 1}`;
-  return `${year - 1}/${year}`;
+/** Active football season label, e.g. "2026/2027". */
+export function getFootballSeasonLabel(): string {
+  return FOOTBALL_SEASON_LABEL;
 }
 
 export const REPLAY_FORECAST_STORAGE_KEY = 'replayForecast';

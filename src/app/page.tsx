@@ -16,6 +16,7 @@ import {
   isLeagueSeasonComplete,
   setReplayForecastState,
 } from '@/lib/matchday';
+import { FOOTBALL_SEASON_LABEL } from '@/lib/season';
 import { Match } from '@/types/predictions';
 
 // Cache for team forms (shared with StandingsTable)
@@ -143,40 +144,6 @@ interface ApiError {
     };
   };
 }
-
-// Hardcoded 2025/26 PL MD31: Wolves vs Arsenal played early (not in API as MD31). Show as 2-2 draw in prediction summary.
-// remove end of season
-const SEASON_2025_26_MD31_WOLVES_ARSENAL = {
-  matchId: 999993101 as number,
-  matchday: 31,
-  homeTeamId: 76,   // Wolverhampton Wanderers FC
-  awayTeamId: 57,   // Arsenal FC
-};
-const is2025_26Season = () => {
-  const now = new Date();
-  return (now.getFullYear() === 2025 && now.getMonth() >= 7) || (now.getFullYear() === 2026 && now.getMonth() <= 6);
-};
-const getWolvesArsenalMd31Match = (): Match => ({
-  id: SEASON_2025_26_MD31_WOLVES_ARSENAL.matchId,
-  utcDate: '2026-03-12T20:00:00Z',
-  status: 'FINISHED',
-  matchday: 31,
-  stage: 'REGULAR_SEASON',
-  group: null,
-  homeTeam: {
-    id: 76,
-    name: 'Wolverhampton Wanderers FC',
-    shortName: 'Wolves',
-    crest: 'https://crests.football-data.org/76.svg',
-  },
-  awayTeam: {
-    id: 57,
-    name: 'Arsenal FC',
-    shortName: 'Arsenal',
-    crest: 'https://crests.football-data.org/57.svg',
-  },
-  score: { fullTime: { home: 2, away: 2 } },
-});
 
 const getMaxMatchday = getLeagueMaxMatchday;
 
@@ -1408,7 +1375,7 @@ export default function Home() {
                 
                 // Process each match in this matchday, updating standings after each (same as processUnfilteredMatches)
                 for (const match of matchesForDay) {
-                  if (shouldSkipMatchForStandings(match, selectedLeague || '', matchday)) continue; // 2025/26 PL: Wolves vs Arsenal MD31 played early
+                  if (shouldSkipMatchForStandings(match, selectedLeague || '', matchday)) continue;
                   // Only create prediction if match doesn't already have one
                   if (!predictionsMap.has(match.id)) {
                     const homeTeamStanding = currentStandings.find(s => s.team.id === match.homeTeam.id);
@@ -2341,7 +2308,7 @@ export default function Home() {
         </div>
         <div className="w-full sm:max-w-7xl sm:mx-auto px-1 sm:px-8">
           <div className="text-center mt-6 sm:mt-4 text-white font-medium text-lg">
-            Season 2025/2026
+            Season {FOOTBALL_SEASON_LABEL}
             <div className="mt-1 text-xs text-gray-400">Last Updated: {formattedDate}</div>
           </div>
         </div>
@@ -3563,33 +3530,16 @@ export default function Home() {
         )}
         
         {/* Prediction Summary Modal */}
-        {showPredictionSummary && (() => {
-          // 2025/26 PL: Wolves vs Arsenal MD31 display-only (fixture played early). Never add to main matches.
-          const wolvesArsenalMatch = getWolvesArsenalMd31Match();
-          const showWolvesArsenalMd31 =
-            selectedLeague === 'PL' &&
-            is2025_26Season() &&
-            (selectedTeamIds.includes(SEASON_2025_26_MD31_WOLVES_ARSENAL.homeTeamId) ||
-              selectedTeamIds.includes(SEASON_2025_26_MD31_WOLVES_ARSENAL.awayTeamId));
-
-          const displayOnlyMatches = showWolvesArsenalMd31 ? [wolvesArsenalMatch] : [];
-          const displayOnlyPredictions = showWolvesArsenalMd31
-            ? new Map([[wolvesArsenalMatch.id, { matchId: wolvesArsenalMatch.id, type: 'custom' as const, homeGoals: 2, awayGoals: 2 }]])
-            : new Map<number, Prediction>();
-
-          return (
-            <PredictionSummary
-              predictions={matchPredictions}
-              matches={completedMatches}
-              selectedTeamIds={selectedTeamIds}
-              standings={predictedStandings}
-              standingsByMatchday={Object.fromEntries(predictedStandingsByMatchday)}
-              onClose={() => setShowPredictionSummary(false)}
-              displayOnlyMatches={displayOnlyMatches}
-              displayOnlyPredictions={displayOnlyPredictions}
-            />
-          );
-        })()}
+        {showPredictionSummary && (
+          <PredictionSummary
+            predictions={matchPredictions}
+            matches={completedMatches}
+            selectedTeamIds={selectedTeamIds}
+            standings={predictedStandings}
+            standingsByMatchday={Object.fromEntries(predictedStandingsByMatchday)}
+            onClose={() => setShowPredictionSummary(false)}
+          />
+        )}
       </div>
     </main>
   );

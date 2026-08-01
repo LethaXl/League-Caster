@@ -357,7 +357,7 @@ export default function PredictionSummary({
     return `${prediction.homeGoals}-${prediction.awayGoals}`;
   };
   
-  // Get all matchdays from matches + display-only (so MD31 Wolves/Arsenal shows when needed)
+  // Get all matchdays from regular matches plus optional display-only fixtures.
   const allAvailableMatchdays = [...new Set([...matches, ...displayOnlyMatches].map(match => match.matchday || 0))].sort((a, b) => a - b);
   
   // Get min and max available matchdays

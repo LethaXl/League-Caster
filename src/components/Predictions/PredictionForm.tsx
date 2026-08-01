@@ -1009,7 +1009,6 @@ export default function PredictionForm({
           // Find matches that were filtered out (not involving selected teams) AND haven't been processed
           // CRITICAL: Only process matches from the current or completed matchdays, not future ones
           const unfilteredMatches = allMatches.filter(m => {
-            // 2025/26 PL: Skip Wolves vs Arsenal MD31 - played early, already counted elsewhere
             if (shouldSkipMatchForStandings(m, leagueCode, matchday)) return false;
 
             // Check if match involves selected teams (these were already processed)
@@ -1356,7 +1355,7 @@ export default function PredictionForm({
     const unplayedMatches = currentMatchday === MAX_MATCHDAY ? matches : filterAlreadyPlayedMatches(matches);
 
     unplayedMatches.forEach(match => {
-      if (shouldSkipMatchForStandings(match, leagueCode, currentMatchday)) return; // 2025/26 PL: Wolves vs Arsenal MD31 played early
+      if (shouldSkipMatchForStandings(match, leagueCode, currentMatchday)) return;
       const prediction = predictions.get(match.id);
       if (prediction) {
         const [homeResult, awayResult] = processMatchPrediction(
