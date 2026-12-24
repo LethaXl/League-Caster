@@ -59,21 +59,21 @@ function getEuropeanCompetition(position: number, leagueCode?: string) {
   // Check league code and position to return the appropriate logo
   switch(leagueCode) {
     case 'PL': // Premier League (England)
-      if (position <= 5) return 'ucl_logo.png';
-      if (position === 6) return 'uel_logo.png';
-      if (position === 7) return 'uecl_logo.png';
+      if (position <= 5) return 'ucl_logo.webp';
+      if (position === 6) return 'uel_logo.webp';
+      if (position === 7) return 'uecl_logo.webp';
       return null;
     case 'PD': // La Liga (Spain)
-      if (position <= 5) return 'ucl_logo.png';
-      if (position >= 6 && position <= 7) return 'uel_logo.png';
-      if (position === 8) return 'uecl_logo.png';
+      if (position <= 5) return 'ucl_logo.webp';
+      if (position >= 6 && position <= 7) return 'uel_logo.webp';
+      if (position === 8) return 'uecl_logo.webp';
       return null;
     case 'SA': // Serie A (Italy)
     case 'BL1': // Bundesliga (Germany)
     case 'FL1': // Ligue 1 (France)
-      if (position <= 4) return 'ucl_logo.png';
-      if (position === 5) return 'uel_logo.png';
-      if (position === 6) return 'uecl_logo.png';
+      if (position <= 4) return 'ucl_logo.webp';
+      if (position === 5) return 'uel_logo.webp';
+      if (position === 6) return 'uecl_logo.webp';
       return null;
     case 'CL': // Champions League - no logos shown
       return null;
@@ -128,6 +128,8 @@ function PositionChangeIndicator({ change, size = 'default' }: { change: number 
     </span>
   );
 }
+
+export const EAGER_CREST_COUNT = 10;
 
 // Helper component for competition logo
 function CompetitionLogo({ logo, size }: { logo: string | null, size: number }) {
@@ -834,6 +836,7 @@ export default function StandingsTable({ standings, initialStandings, loading, l
                         <Image
                           src={standing.team.crest || "/placeholder-team.png"}
                           alt={standing.team.name}
+                          loading={index < EAGER_CREST_COUNT ? "eager" : "lazy"}
                           fill
                           className="object-contain"
                         />

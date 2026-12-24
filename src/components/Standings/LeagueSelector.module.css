@@ -1,0 +1,37 @@
+.selector {
+  --carousel-height: 450px;
+  /* Fit the available height between header and footer on short screens. */
+  scale: min(1, tan(atan2(100cqh, var(--carousel-height))));
+  --radius: 300px;
+  --logo-size: 180px;
+  --front-y: 40px;
+  --side-y: -30px;
+  --back-y: -90px;
+}
+
+@media (width < 768px) {
+  .selector {
+    --carousel-height: 340px;
+    --radius: 150px;
+    --logo-size: 120px;
+    --front-y: 30px;
+    --side-y: -10px;
+    --back-y: -60px;
+  }
+}
+
+@media (width < 640px) {
+  .selector {
+    --carousel-height: 280px;
+  }
+}
+
+@media (width < 370px) {
+  .selector {
+    --radius: 110px;
+    --logo-size: 90px;
+    --front-y: 35px;
+    --side-y: 0px;
+    --back-y: -55px;
+  }
+}

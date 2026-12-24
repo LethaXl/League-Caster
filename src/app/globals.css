@@ -62,3 +62,45 @@ body {
 ::-webkit-scrollbar-thumb:hover {
   background: var(--text-secondary);
 }
+
+html:has(.league-home) {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+@media (width < 40rem) {
+  .league-home {
+    --label-inset: clamp(0px, 20dvh - 110px, 84px);
+  }
+
+  .league-home header {
+    margin-top: var(--label-inset);
+  }
+
+  .league-home h2 {
+    margin-bottom: var(--label-inset);
+  }
+}
+
+@media (max-height: 500px) {
+  .league-home header,
+  .league-home footer > div {
+    padding-block: 4px;
+  }
+
+  .league-home h1 {
+    font-size: 1.25rem;
+    line-height: 1.5rem;
+  }
+
+  .league-home header p {
+    margin-top: 2px;
+    font-size: 0.8125rem;
+    line-height: 1rem;
+  }
+
+  .league-home h2 {
+    font-size: 1rem;
+    line-height: 1.25rem;
+  }
+}

@@ -1,8 +1,9 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
+import { preconnect, preload } from 'react-dom';
 import LeagueSelector from '@/components/Standings/LeagueSelector';
-import StandingsTable from '@/components/Standings/StandingsTable';
+import StandingsTable, { EAGER_CREST_COUNT } from '@/components/Standings/StandingsTable';
 import PredictionForm from '@/components/Predictions/PredictionForm';
 import ModeSelection from '@/components/Predictions/ModeSelection';
 import PredictionSummary from '@/components/Predictions/PredictionSummary';
@@ -149,12 +150,12 @@ const getMaxMatchday = getLeagueMaxMatchday;
 
 // League info for header (copied from LeagueSelector)
 const LEAGUES = [
-  { code: 'PL', name: 'Premier League', country: 'England', flag: '🏴', image: '/premierleague.png' },
-  { code: 'BL1', name: 'Bundesliga', country: 'Germany', flag: '🇩🇪', image: '/bundesliga.png' },
-  { code: 'FL1', name: 'Ligue 1', country: 'France', flag: '🇫🇷', image: '/ligue1.png' },
-  { code: 'SA', name: 'Serie A', country: 'Italy', flag: '🇮🇹', image: '/seriea.png' },
-  { code: 'PD', name: 'La Liga', country: 'Spain', flag: '🇪🇸', image: '/laliga.png' },
-  { code: 'CL', name: 'Champions League', country: 'Europe', flag: '🇪🇺', image: '/ucl.png' },
+  { code: 'PL', name: 'Premier League', country: 'England', flag: '🏴', image: '/premierleague.webp' },
+  { code: 'BL1', name: 'Bundesliga', country: 'Germany', flag: '🇩🇪', image: '/bundesliga.webp' },
+  { code: 'FL1', name: 'Ligue 1', country: 'France', flag: '🇫🇷', image: '/ligue1.webp' },
+  { code: 'SA', name: 'Serie A', country: 'Italy', flag: '🇮🇹', image: '/seriea.webp' },
+  { code: 'PD', name: 'La Liga', country: 'Spain', flag: '🇪🇸', image: '/laliga.webp' },
+  { code: 'CL', name: 'Champions League', country: 'Europe', flag: '🇪🇺', image: '/ucl.webp' },
 ];
 
 export default function Home() {
@@ -1130,6 +1131,11 @@ export default function Home() {
           }
         });
         
+        // Only warm the connection. Download badges once a league is selected.
+        const crest = Object.values(allLeaguesData).map(data => data.standings[0]?.team?.crest)
+          .find(url => url?.startsWith('https://'));
+        if (crest && URL.canParse?.(crest)) preconnect(new URL(crest).origin);
+
         console.log('✅ All leagues pre-fetched and cached');
       } catch (error) {
         console.error('Error pre-fetching all leagues:', error);
@@ -2291,27 +2297,42 @@ export default function Home() {
   }
 
   if (!selectedLeague) {
-    // Format the current date as DD/MM/YYYY
-    const today = new Date();
-    const formattedDate = `${String(today.getDate()).padStart(2, '0')}/${String(today.getMonth() + 1).padStart(2, '0')}/${today.getFullYear()}`;
-    
     return (
-      <main className="min-h-screen bg-background overflow-x-hidden overflow-y-hidden md:overflow-y-auto">
-        <div className="w-full sm:max-w-7xl sm:mx-auto px-1 sm:px-8 pt-8">
-          <div className="text-center mb-12">
-            <h1 className="text-4xl font-bold text-primary mb-4">League Caster</h1>
-            <p className="text-large text-secondary">Select a league to view standings and start forecasting</p>
+      <main className="league-home grid h-dvh grid-rows-[auto_minmax(0,1fr)_auto] overflow-clip bg-background text-white">
+        <header className="px-5 py-[clamp(0.5rem,calc(12dvh-4rem),2.5rem)] text-center">
+          <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">League Caster</h1>
+          <p className="mt-2 text-sm text-balance text-neutral-400 sm:text-base">
+            Select a league to view standings and start forecasting
+          </p>
+        </header>
+        <div className="flex h-full items-center self-center overflow-clip bg-black [container-type:size] max-sm:max-h-[clamp(320px,48dvh,400px)]">
+          <LeagueSelector onLeagueSelect={(code) => {
+            // Start the visible badges before rendering the table when standings are cached.
+            for (const { team } of standingsByLeague[code]?.slice(0, EAGER_CREST_COUNT) ?? []) {
+              if (team.crest) preload(team.crest, { as: 'image' });
+            }
+            setSelectedLeague(code);
+          }} />
+        </div>
+        <footer className="px-5 text-center sm:px-8">
+          <div className="py-[clamp(0.5rem,calc(8dvh-2.5rem),2rem)]">
+            <h2 className="text-lg font-semibold">Season {FOOTBALL_SEASON_LABEL}</h2>
           </div>
-        </div>
-        <div className="w-full">
-          <LeagueSelector onLeagueSelect={setSelectedLeague} />
-        </div>
-        <div className="w-full sm:max-w-7xl sm:mx-auto px-1 sm:px-8">
-          <div className="text-center mt-6 sm:mt-4 text-white font-medium text-lg">
-            Season {FOOTBALL_SEASON_LABEL}
-            <div className="mt-1 text-xs text-gray-400">Last Updated: {formattedDate}</div>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-1 border-t border-neutral-800 py-[clamp(0.375rem,calc(6dvh-1.75rem),1.25rem)] text-xs text-neutral-300 sm:justify-between sm:text-sm">
+            <span>Created <time dateTime="2025-04">April 2025</time></span>
+            <span>
+              Data provided by{' '}
+              <a
+                href="https://www.football-data.org/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="underline decoration-neutral-500 underline-offset-4 hover:text-white focus-visible:outline-white"
+              >
+                football-data.org
+              </a>
+            </span>
           </div>
-        </div>
+        </footer>
       </main>
     );
   }
