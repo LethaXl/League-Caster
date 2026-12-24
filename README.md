@@ -8,7 +8,7 @@
 
 ---
 
-## ✨ Key Features:
+##  Key Features:
 
 - **Multi-League Support:** Forecast matches across the five major European football leagues.
 - **Real-time Data:** Automatically fetches current standings and fixtures via the Football Data API.
@@ -19,7 +19,7 @@
 
 ---
 
-## 🛠 Technical Overview:
+##  Technical Overview:
 
 - **Framework:** [Next.js 15](https://nextjs.org/) (App Router) with React 19 and TypeScript
 - **UI/Styling:** [Tailwind CSS 4](https://tailwindcss.com/) for responsive design
@@ -32,7 +32,7 @@
 
 ---
 
-## 🚀 Getting Started
+##  Getting Started
 
 ### Installation
 
@@ -72,7 +72,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the application.
 
 ---
 
-## ⚽ Usage
+##  Usage
 
 1. **Select a League:** Choose from the five major European leagues on the home screen.
 2. **View Current Standings:** See the current league table based on real-time data.
@@ -87,7 +87,7 @@ Open [http://localhost:3000](http://localhost:3000) to view the application.
 
 ---
 
-## 🌐 Deployment
+##  Deployment
 
 League Caster is deployed on Vercel. Experience the live application at [https://league-caster.vercel.app/](https://league-caster.vercel.app/).
 
@@ -95,7 +95,7 @@ League Caster is deployed on Vercel. Experience the live application at [https:/
 
 ---
 
-## 🧠 Advanced Features
+##  Advanced Features
 
 - **Server-Side Redis Caching:** Implements intelligent caching with Upstash Redis to minimize API calls and improve response times
 - **Cache Management:** 10-minute TTL with automatic cache invalidation and stampede protection
@@ -106,7 +106,7 @@ League Caster is deployed on Vercel. Experience the live application at [https:/
 
 ---
 
-## 📊 Performance & Scalability
+##  Performance & Scalability
 
 ### Caching Benefits:
 - **API Call Reduction:** 95%+ reduction in football-data.org API calls
