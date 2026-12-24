@@ -83,6 +83,13 @@ export default function MatchPrediction({ match, onPredictionChange }: MatchPred
     }
   };
 
+  const teamButtonProps = (side: 'home' | 'away') => ({
+    type: 'button' as const,
+    'aria-label': `Predict ${side === 'home' ? homeTeamName : awayTeamName} to win (${side})`,
+    'aria-pressed': predictionType === side,
+    onClick: () => handlePredictionChange(side),
+  });
+
   const handleScoreChange = (team: 'home' | 'away', value: number) => {
     const newValue = Math.max(0, value);
     if (team === 'home') {
@@ -118,19 +125,19 @@ export default function MatchPrediction({ match, onPredictionChange }: MatchPred
             <div className="flex flex-col w-full">
               {/* Home Team */}
               <div className={`flex items-center justify-center ${isVeryTinyScreen ? 'mb-0.5' : (isSmallScreen || isTinyScreen) ? 'mb-1' : 'mb-2'}`}>
-                <div className="flex items-center max-w-full overflow-hidden">
-                  <div className={`relative ${isVeryTinyScreen ? 'w-6 h-6 min-w-6 mr-1' : 'w-8 h-8 min-w-8 mr-2'}`}>
+                <button {...teamButtonProps('home')} className="cursor-pointer rounded focus-visible:outline-[#f7e479] flex items-center max-w-full overflow-hidden">
+                  <span className={`block relative ${isVeryTinyScreen ? 'w-6 h-6 min-w-6 mr-1' : 'w-8 h-8 min-w-8 mr-2'}`}>
                     <Image
                       src={match.homeTeam.crest || "/placeholder-team.png"}
                       alt={homeTeamName}
                       fill
                       className="object-contain"
                     />
-                  </div>
+                  </span>
                   <span className={`${isVeryTinyScreen ? 'text-[9px]' : 'text-xs'} font-medium text-primary overflow-hidden whitespace-nowrap text-ellipsis ${isVeryTinyScreen ? 'max-w-[65px]' : 'max-w-[80px]'} block`}>
                     {truncateTeamName(homeTeamName)}
                   </span>
-                </div>
+                </button>
               </div>
 
               {/* VS */}
@@ -138,51 +145,51 @@ export default function MatchPrediction({ match, onPredictionChange }: MatchPred
 
               {/* Away Team */}
               <div className="flex items-center justify-center">
-                <div className="flex items-center max-w-full overflow-hidden">
+                <button {...teamButtonProps('away')} className="cursor-pointer rounded focus-visible:outline-[#f7e479] flex items-center max-w-full overflow-hidden">
                   <span className={`${isVeryTinyScreen ? 'text-[9px]' : 'text-xs'} font-medium text-primary ${isVeryTinyScreen ? 'mr-1' : 'mr-2'} overflow-hidden whitespace-nowrap text-ellipsis ${isVeryTinyScreen ? 'max-w-[65px]' : 'max-w-[80px]'} block`}>
                     {truncateTeamName(awayTeamName)}
                   </span>
-                  <div className={`relative ${isVeryTinyScreen ? 'w-6 h-6 min-w-6' : 'w-8 h-8 min-w-8'}`}>
+                  <span className={`block relative ${isVeryTinyScreen ? 'w-6 h-6 min-w-6' : 'w-8 h-8 min-w-8'}`}>
                     <Image
                       src={match.awayTeam.crest || "/placeholder-team.png"}
                       alt={awayTeamName}
                       fill
                       className="object-contain"
                     />
-                  </div>
-                </div>
+                  </span>
+                </button>
               </div>
             </div>
           ) : (
             <div className={`flex flex-col items-center w-full ${isVeryTinyScreen ? 'h-[105px]' : 'h-[115px]'} justify-center`}>
               <div className={`flex justify-center items-center ${isVeryTinyScreen ? 'gap-2 mb-1' : (isSmallScreen || isTinyScreen) ? 'gap-4 mb-2' : 'gap-6 mb-3'}`}>
-                <div className={`text-center ${isVeryTinyScreen ? 'w-12' : isTinyScreen ? 'w-14' : 'w-16'}`}>
-                  <div className={`relative ${isVeryTinyScreen ? 'w-6 h-6' : 'w-8 h-8'} mx-auto ${isVeryTinyScreen ? 'mb-1' : 'mb-2'}`}>
+                <button {...teamButtonProps('home')} className={`cursor-pointer rounded focus-visible:outline-[#f7e479] text-center ${isVeryTinyScreen ? 'w-12' : isTinyScreen ? 'w-14' : 'w-16'}`}>
+                  <span className={`block relative ${isVeryTinyScreen ? 'w-6 h-6' : 'w-8 h-8'} mx-auto ${isVeryTinyScreen ? 'mb-1' : 'mb-2'}`}>
                     <Image
                       src={match.homeTeam.crest || "/placeholder-team.png"}
                       alt={homeTeamName}
                       fill
                       className="object-contain"
                     />
-                  </div>
+                  </span>
                   <span className={`${isVeryTinyScreen ? 'text-[8px]' : 'text-[10px]'} font-medium text-primary line-clamp-1 ${isVeryTinyScreen ? 'max-w-[28px] mx-auto' : isTinyScreen ? 'max-w-[32px] mx-auto' : isSmallScreen ? 'max-w-[40px] mx-auto' : ''}`}>
                     {match.homeTeam.shortName || truncateTeamName(homeTeamName)}
                   </span>
-                </div>
+                </button>
                 <span className={`${isVeryTinyScreen ? 'text-[9px]' : 'text-xs'} font-medium text-secondary opacity-60`}>VS</span>
-                <div className={`text-center ${isVeryTinyScreen ? 'w-12' : isTinyScreen ? 'w-14' : 'w-16'}`}>
-                  <div className={`relative ${isVeryTinyScreen ? 'w-6 h-6' : 'w-8 h-8'} mx-auto ${isVeryTinyScreen ? 'mb-1' : 'mb-2'}`}>
+                <button {...teamButtonProps('away')} className={`cursor-pointer rounded focus-visible:outline-[#f7e479] text-center ${isVeryTinyScreen ? 'w-12' : isTinyScreen ? 'w-14' : 'w-16'}`}>
+                  <span className={`block relative ${isVeryTinyScreen ? 'w-6 h-6' : 'w-8 h-8'} mx-auto ${isVeryTinyScreen ? 'mb-1' : 'mb-2'}`}>
                     <Image
                       src={match.awayTeam.crest || "/placeholder-team.png"}
                       alt={awayTeamName}
                       fill
                       className="object-contain"
                     />
-                  </div>
+                  </span>
                   <span className={`${isVeryTinyScreen ? 'text-[8px]' : 'text-[10px]'} font-medium text-primary line-clamp-1 ${isVeryTinyScreen ? 'max-w-[28px] mx-auto' : isTinyScreen ? 'max-w-[32px] mx-auto' : isSmallScreen ? 'max-w-[40px] mx-auto' : ''}`}>
                     {match.awayTeam.shortName || truncateTeamName(awayTeamName)}
                   </span>
-                </div>
+                </button>
               </div>
               
               <div className={`flex items-center ${isVeryTinyScreen ? 'gap-2' : 'gap-4'}`}>

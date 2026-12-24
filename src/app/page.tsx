@@ -158,6 +158,9 @@ const LEAGUES = [
   { code: 'CL', name: 'Champions League', country: 'Europe', flag: '🇪🇺', image: '/ucl.webp' },
 ];
 
+const matchdayButtonClass = 'flex min-h-9 sm:min-h-10 items-center justify-center rounded-lg border border-[#f7e479] bg-transparent pl-1.5 pr-5 text-[11px] font-semibold leading-tight text-[#f7e479] transition-colors hover:bg-[#f7e479] hover:text-black focus-visible:outline-[#f7e479] aria-expanded:bg-[#f7e479] aria-expanded:text-black sm:pl-3 sm:pr-9 sm:text-sm';
+const primaryButtonClass = 'flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-lg bg-[#f7e479] px-1.5 py-1 text-[11px] font-semibold leading-tight text-black transition-colors hover:bg-[#ffed93] focus-visible:outline-[#f7e479] disabled:opacity-50 sm:gap-2 sm:px-3 sm:text-sm';
+
 export default function Home() {
   const [selectedLeague, setSelectedLeague] = useState<string | null>(null);
   // Store standings per league to prevent flicker when switching leagues
@@ -227,8 +230,6 @@ export default function Home() {
   const [initialMatches, setInitialMatches] = useState<Match[]>([]);
   // Add initialization flag to track if a reset has been done on this session
   const initializedRef = useRef(false);
-  // Add state for responsive design
-  const [isMobileLConstrainedView, setIsMobileLConstrainedView] = useState(false);
   const [leaguesPrefetchReady, setLeaguesPrefetchReady] = useState(false);
 
   const {
@@ -314,21 +315,6 @@ export default function Home() {
       }
     }
   }, [predictedStandings, currentMatchday, viewingFromMatchday, selectedLeague]);
-
-  // Track screen width for responsive layouts
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    
-    const handleResize = () => {
-      setIsMobileLConstrainedView(window.innerWidth >= 375 && window.innerWidth < 450);
-    };
-    
-    // Set initial value
-    handleResize();
-    
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
-  }, []);
 
   // Ensure race mode settings are reset on initial load
   useEffect(() => {
@@ -2888,7 +2874,6 @@ export default function Home() {
   );
 
   const leagueInfo = LEAGUES.find(league => league.code === selectedLeague);
-  const showLeagueHeader = !showPredictions && !isViewingStandings;
   const updatedAt = updatedByLeague[selectedLeague];
   const leagueBackButton = (
     <button
@@ -2924,24 +2909,18 @@ export default function Home() {
         resetPredictions();
       }}
       aria-label={showModeSelection ? "Back to standings" : "Back to leagues"}
-      className={showLeagueHeader
-        ? 'relative -ml-2 -mr-4 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-300 transition-colors hover:text-white focus-visible:outline-white sm:-mr-5'
-        : 'mt-1 text-xs xs:text-sm text-accent hover:text-accent-hover transition-transform hover:scale-105'}
+      className="relative -ml-2 -mr-4 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-300 transition-colors hover:text-white focus-visible:outline-white sm:-mr-5"
     >
-      {showLeagueHeader ? (
-        <svg aria-hidden="true" className="size-4 sm:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
-          <path d="M20 12H4m7-7-7 7 7 7" />
-        </svg>
-      ) : (
-        <><span className="text-sm xs:text-base">←</span> Back to leagues</>
-      )}
+      <svg aria-hidden="true" className="size-4 sm:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20 12H4m7-7-7 7 7 7" />
+      </svg>
     </button>
   );
 
   return (
     <main className="min-h-screen w-full pt-6 pb-1 sm:p-8 bg-background overflow-x-hidden overflow-y-hidden md:overflow-y-auto">
       <div className="w-full sm:max-w-7xl sm:mx-auto px-1 sm:px-0">
-        {showLeagueHeader && leagueInfo ? (
+        {leagueInfo && (
           <header className="mx-2 border-b border-neutral-800 pb-4 sm:mx-0 sm:pb-6">
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-1 sm:gap-2">
@@ -2964,26 +2943,6 @@ export default function Home() {
               </div>
             </div>
           </header>
-        ) : (
-          <div className="flex justify-between items-center mb-8">
-            <div className="ml-6 sm:ml-0">
-              <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold text-primary">
-                {leagueInfo && (
-                  <span className="flex items-center gap-2 sm:gap-4">
-                    <Image
-                      src={leagueInfo.image}
-                      alt={leagueInfo.name}
-                      width={92}
-                      height={92}
-                      className="size-12 max-h-14 max-w-14 xs:size-15 sm:size-19 md:size-23 object-contain"
-                    />
-                    <span className={`${isMobileLConstrainedView ? 'text-2xl' : 'text-lg xs:text-xl'} sm:text-2xl md:text-3xl font-bold text-primary`}>{leagueInfo.name}</span>
-                  </span>
-                )}
-              </h1>
-              {leagueBackButton}
-            </div>
-          </div>
         )}
 
         {(!showPredictions && !showModeSelection) || isViewingStandings ? (
@@ -3010,12 +2969,13 @@ export default function Home() {
                                         setIsDropdownOpen((prev) => !prev);
                                       }}
                                       disabled={loading}
-                                      className="appearance-none bg-transparent text-[#f7e479] border-2 border-[#f7e479] rounded-full px-3 sm:px-4 text-xs sm:text-sm font-semibold cursor-pointer hover:bg-[#f7e479] hover:text-black transition-all duration-300 focus:outline-none focus:bg-[#f7e479] focus:text-black pr-6 sm:pr-8 w-[160px] sm:w-[180px] h-[28px] sm:h-[36px] flex items-center justify-center"
+                                      aria-expanded={isDropdownOpen}
+                                      className={`${matchdayButtonClass} pl-2.5! pr-6! sm:pl-4! sm:pr-10!`}
                                     >
                                     {`Matchday ${getDisplayedMatchday()}`}
                                   </button>
                                   {isDropdownOpen && (
-                                    <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 bg-card rounded-lg shadow-lg z-[100] w-[140px] overflow-y-auto max-h-[252px] min-h-[36px]" style={{ border: '2px solid #f7e479' }}>
+                                    <div className="absolute top-full left-0 mt-1 bg-card rounded-lg shadow-lg z-[100] w-full sm:w-[132px] overflow-y-auto max-h-[252px] min-h-[36px]" style={{ border: '2px solid #f7e479' }}>
                                       {selectedHistoricalMatchday !== null && (
                                         <button
                                           type="button"
@@ -3024,7 +2984,7 @@ export default function Home() {
                                             handleHistoricalMatchdayChange(null);
                                             setIsDropdownOpen(false);
                                           }}
-                                          className="w-full text-center px-3 py-2 text-xs sm:text-sm font-semibold transition-colors whitespace-nowrap text-primary hover:bg-[#f7e479] group/item"
+                                          className="w-full text-center px-1 py-2 text-[11px] sm:px-3 sm:text-sm font-semibold transition-colors whitespace-nowrap text-primary hover:bg-[#f7e479] group/item"
                                           onMouseEnter={(e) => e.currentTarget.style.color = '#000000'}
                                           onMouseLeave={(e) => e.currentTarget.style.color = ''}
                                         >
@@ -3042,7 +3002,7 @@ export default function Home() {
                                           
                                           if (allMatchdays.length === 0) {
                                             return (
-                                              <div className="px-3 py-2 text-xs text-center text-primary opacity-70">
+                                              <div className="px-1 py-2 text-[11px] sm:px-3 sm:text-xs text-center text-primary opacity-70">
                                                 No other matchdays yet
                                               </div>
                                             );
@@ -3057,7 +3017,7 @@ export default function Home() {
                                                 handleHistoricalMatchdayChange(md);
                                                 setIsDropdownOpen(false);
                                               }}
-                                              className="w-full text-center px-3 py-2 text-xs sm:text-sm font-semibold transition-colors text-primary hover:bg-[#f7e479]"
+                                              className="w-full text-center px-1 py-2 text-[11px] sm:px-3 sm:text-sm font-semibold transition-colors text-primary hover:bg-[#f7e479]"
                                               onMouseEnter={(e) => e.currentTarget.style.color = '#000000'}
                                               onMouseLeave={(e) => e.currentTarget.style.color = ''}
                                             >
@@ -3078,7 +3038,7 @@ export default function Home() {
                                                 handleHistoricalMatchdayChange(md);
                                                 setIsDropdownOpen(false);
                                               }}
-                                              className="w-full text-center px-3 py-2 text-xs sm:text-sm font-semibold transition-colors text-primary hover:bg-[#f7e479]"
+                                              className="w-full text-center px-1 py-2 text-[11px] sm:px-3 sm:text-sm font-semibold transition-colors text-primary hover:bg-[#f7e479]"
                                               onMouseEnter={(e) => e.currentTarget.style.color = '#000000'}
                                               onMouseLeave={(e) => e.currentTarget.style.color = ''}
                                             >
@@ -3140,7 +3100,7 @@ export default function Home() {
                                     }}
                                     disabled={loading}
                                     aria-expanded={isDropdownOpen}
-                                    className="flex min-h-9 sm:min-h-10 items-center justify-center rounded-lg border border-[#f7e479] bg-transparent pl-1.5 pr-5 text-[11px] font-semibold leading-tight text-[#f7e479] transition-colors hover:bg-[#f7e479] hover:text-black focus-visible:outline-[#f7e479] aria-expanded:bg-[#f7e479] aria-expanded:text-black sm:pl-3 sm:pr-9 sm:text-sm"
+                                    className={matchdayButtonClass}
                                   >
                                     {selectedHistoricalMatchday
                                       ? `Matchday ${selectedHistoricalMatchday}`
@@ -3236,7 +3196,7 @@ export default function Home() {
                       )}
                 </h2>
                 </div>
-                <div className="flex max-[500px]:flex-col max-[500px]:space-y-2 max-[500px]:space-x-0 items-center space-x-4 min-h-[28px]">
+                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
                   {isViewingStandings && !loading && viewingFromMatchday && (() => {
                     const leagueMaxMd = selectedLeague === 'CL' ? 8 : (selectedLeague === 'BL1' || selectedLeague === 'FL1') ? 34 : 38;
                     
@@ -3290,10 +3250,9 @@ export default function Home() {
                             clearForecastFormsCache(selectedLeague);
                           }
                       }}
-                        className="px-3 sm:px-4 text-xs sm:text-sm bg-transparent text-[#f7e479] border-2 border-[#f7e479] rounded-full hover:bg-[#f7e479] hover:text-black transition-all duration-300 font-semibold h-[28px] sm:h-[36px] flex items-center justify-center whitespace-nowrap"
+                      className={primaryButtonClass}
                     >
-                      <span className="md:hidden"><span className="text-sm sm:text-base">←</span> Predictions</span>
-                      <span className="hidden md:inline">Back to Predictions</span>
+                      Back to Predictions
                     </button>
                     );
                   })()}
@@ -3301,7 +3260,7 @@ export default function Home() {
                   {isRaceMode && isViewingStandings && viewingFromMatchday !== null && (
                     <button
                       onClick={handleShowPredictionSummary}
-                      className="text-xs px-3 py-1 xs:text-sm xs:px-4 xs:py-1.5 sm:text-base sm:px-8 sm:py-2 bg-transparent text-[#f7e479] border-2 border-[#f7e479] rounded-full hover:bg-[#f7e479] hover:text-black transition-all duration-300 font-semibold h-[28px] sm:h-[36px] flex items-center justify-center whitespace-nowrap"
+                      className="min-h-9 rounded-lg border border-[#f7e479] px-3 text-[11px] font-semibold text-[#f7e479] transition-colors hover:bg-[#f7e479] hover:text-black focus-visible:outline-[#f7e479] sm:min-h-10 sm:text-sm"
                     >
                       Summary
                     </button>
@@ -3311,7 +3270,7 @@ export default function Home() {
                       type="button"
                       onClick={() => handleStartPredictions()}
                       disabled={loading}
-                      className="flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-lg bg-[#f7e479] px-1.5 py-1 text-[11px] font-semibold leading-tight text-black transition-colors hover:bg-[#ffed93] focus-visible:outline-[#f7e479] disabled:opacity-50 sm:gap-2 sm:px-3 sm:text-sm"
+                      className={primaryButtonClass}
                     >
                       Start Forecasting
                     </button>
@@ -3547,7 +3506,7 @@ export default function Home() {
             />
           </>
         ) : (
-          <div className="bg-card rounded-lg p-6 mx-1 sm:mx-2 md:mx-3 mb-4 sm:mb-6">
+          <div className="bg-card rounded-lg p-2 sm:p-6 mx-1 sm:mx-0 my-4 sm:my-6">
             {selectedLeague ? (
               <PredictionForm
                 leagueCode={selectedLeague}

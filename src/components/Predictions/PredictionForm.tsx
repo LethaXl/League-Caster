@@ -2045,10 +2045,9 @@ export default function PredictionForm({
 
   return (
     <div className="w-full">
-      {/* Just keep the matchday fixtures header and other elements */}
-      <div className="flex justify-center items-center mb-6">
-        <h2 className="text-2xl font-bold text-primary">Matchday {currentMatchday} Fixtures</h2>
-      </div>
+      <h2 className="mb-4 pt-1 text-center text-lg font-bold text-primary sm:mb-6 sm:pt-0 sm:text-2xl">
+        Matchday {currentMatchday} Fixtures
+      </h2>
 
       {/* Improved transition effect */}
       <div className={`transition-opacity duration-300 ${isProcessing ? 'opacity-40' : 'opacity-100'}`}>
@@ -2791,17 +2790,19 @@ export default function PredictionForm({
         )}
       </div>
 
-      <div className={`flex justify-center ${(isMobileSConstrainedView || isMobileMConstrainedView || isMobileLConstrainedView) ? 'space-x-2 mt-4' : 'space-x-4 mt-8'}`}>
+      <div className="mt-4 flex flex-wrap justify-center gap-2 pb-1 sm:mt-6 sm:gap-3 sm:pb-0">
         <button
+          type="button"
           onClick={handleSubmit}
-          className={`${(isMobileSConstrainedView || isMobileMConstrainedView || isMobileLConstrainedView) ? 'px-4 py-1.5 text-sm border border-[#f7e479]' : 'px-8 py-2 border-2 border-[#f7e479]'} bg-transparent text-[#f7e479] rounded-full hover:bg-[#f7e479] hover:text-black transition-all duration-300 font-semibold`}
+          className="min-h-9 rounded-lg bg-[#f7e479] px-3 py-2 text-[11px] font-semibold text-black transition-colors enabled:hover:bg-[#ffed93] focus-visible:outline-[#f7e479] disabled:opacity-50 sm:min-h-11 sm:px-4 sm:text-sm"
           disabled={isProcessing || loading}
         >
           Submit Predictions
         </button>
         <button
+          type="button"
           onClick={handleViewStandings}
-          className={`${(isMobileSConstrainedView || isMobileMConstrainedView || isMobileLConstrainedView) ? 'px-4 py-1.5 text-sm border border-[#f7e479]' : 'px-8 py-2 border-2 border-[#f7e479]'} bg-transparent text-[#f7e479] rounded-full hover:bg-[#f7e479] hover:text-black transition-all duration-300 font-semibold`}
+          className="min-h-9 rounded-lg border border-[#f7e479] px-3 py-2 text-[11px] font-semibold text-[#f7e479] transition-colors enabled:hover:bg-[#f7e479] enabled:hover:text-black focus-visible:outline-[#f7e479] disabled:opacity-50 sm:min-h-11 sm:px-4 sm:text-sm"
           disabled={isProcessing || loading}
         >
           View Standings
