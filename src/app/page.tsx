@@ -161,6 +161,7 @@ const LEAGUES = [
 export default function Home() {
   const [selectedLeague, setSelectedLeague] = useState<string | null>(null);
   // Store standings per league to prevent flicker when switching leagues
+  const [updatedByLeague, setUpdatedByLeague] = useState<Record<string, number | undefined>>({});
   const [standingsByLeague, setStandingsByLeague] = useState<Record<string, Standing[]>>({});
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -985,7 +986,8 @@ export default function Home() {
           
           // Start fetching completed matches in parallel (we'll need matchday, but start early)
           // We'll get the matchday from leagueData, then fetch matches
-          const { standings: fetchedStandings, currentMatchday: fetchedMatchday } = await leagueDataPromise;
+          const { standings: fetchedStandings, currentMatchday: fetchedMatchday, lastUpdated } = await leagueDataPromise;
+          setUpdatedByLeague(prev => ({ ...prev, [selectedLeague]: lastUpdated }));
           
           standingsData = fetchedStandings;
           const maxPlayed = fetchedStandings.length
@@ -1108,6 +1110,7 @@ export default function Home() {
           // Cache standings
           standingsCache.current.set(leagueCode, leagueData.standings);
           
+          setUpdatedByLeague(prev => ({ ...prev, [leagueCode]: leagueData.lastUpdated }));
           // Also update standings map for instant access
           setStandingsByLeague(prev => ({
             ...prev,
@@ -2884,68 +2887,113 @@ export default function Home() {
     </div>
   );
 
+  const leagueInfo = LEAGUES.find(league => league.code === selectedLeague);
+  const showLeagueHeader = !showPredictions && !isViewingStandings;
+  const updatedAt = updatedByLeague[selectedLeague];
+  const leagueBackButton = (
+    <button
+      onClick={() => {
+        if (showModeSelection) {
+          setShowModeSelection(false);
+          setIsReplayForecast(false);
+          setReplayInitialStandings(null);
+          setIsReplayMdDropdownOpen(false);
+          setReplayForecastState(null);
+          const liveMatchday = matchdayCache.current.get(selectedLeague);
+          if (liveMatchday !== undefined) setCurrentMatchday(liveMatchday);
+          return;
+        }
+
+        // Clear the initialFetchDone flags for all leagues
+        ['PL', 'BL1', 'FL1', 'SA', 'PD', 'CL'].forEach(league => {
+          localStorage.removeItem(`${league}_initialFetchDone`);
+        });
+        setSelectedLeague(null);
+        setShowPredictions(false);
+        setShowModeSelection(false);
+        setIsViewingStandings(false);
+        setViewingFromMatchday(null);
+        setSelectedHistoricalMatchday(null);
+        setHistoricalStandings([]);
+        // Clear predicted standings map when going back to league selection
+        setPredictedStandingsByMatchday(new Map());
+        setIsReplayForecast(false);
+        setReplayInitialStandings(null);
+        setReplayForecastState(null);
+        // Reset race mode when returning to league selection
+        resetPredictions();
+      }}
+      aria-label={showModeSelection ? "Back to standings" : "Back to leagues"}
+      className={showLeagueHeader
+        ? 'relative -ml-2 -mr-4 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-300 transition-colors hover:text-white focus-visible:outline-white sm:-mr-5'
+        : 'mt-1 text-xs xs:text-sm text-accent hover:text-accent-hover transition-transform hover:scale-105'}
+    >
+      {showLeagueHeader ? (
+        <svg aria-hidden="true" className="size-4 sm:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20 12H4m7-7-7 7 7 7" />
+        </svg>
+      ) : (
+        <><span className="text-sm xs:text-base">←</span> Back to leagues</>
+      )}
+    </button>
+  );
+
   return (
     <main className="min-h-screen w-full pt-6 pb-1 sm:p-8 bg-background overflow-x-hidden overflow-y-hidden md:overflow-y-auto">
       <div className="w-full sm:max-w-7xl sm:mx-auto px-1 sm:px-0">
-        <div className="flex justify-between items-center mb-8">
-          <div className="ml-6 sm:ml-0">
-            <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold text-primary">
-              {selectedLeague && (
-                (() => {
-                  const league = LEAGUES.find(l => l.code === selectedLeague);
-                  if (!league) return null;
-                  return (
-                    <div className="flex items-center gap-2 sm:gap-4">
-                      <Image
-                        src={league.image}
-                        alt={league.name}
-                        width={92}
-                        height={92}
-                        className="w-12 h-12 xs:w-15 xs:h-15 sm:w-19 sm:h-19 md:w-23 md:h-23 object-contain"
-                        style={{ maxWidth: '3.5rem', maxHeight: '3.5rem' }} 
-                      />
-                      <span className={`${isMobileLConstrainedView ? 'text-2xl' : 'text-lg xs:text-xl'} sm:text-2xl md:text-3xl font-bold text-primary`}>{league.name}</span>
-                    </div>
-                  );
-                })()
-              )}
-            </h1>
-            <button
-              onClick={() => {
-                // Clear the initialFetchDone flags for all leagues
-                ['PL', 'BL1', 'FL1', 'SA', 'PD', 'CL'].forEach(league => {
-                  localStorage.removeItem(`${league}_initialFetchDone`);
-                });
-                setSelectedLeague(null);
-                setShowPredictions(false);
-                setShowModeSelection(false);
-                setIsViewingStandings(false);
-                setViewingFromMatchday(null);
-                setSelectedHistoricalMatchday(null);
-                setHistoricalStandings([]);
-                // Clear predicted standings map when going back to league selection
-                setPredictedStandingsByMatchday(new Map());
-                setIsReplayForecast(false);
-                setReplayInitialStandings(null);
-                setReplayForecastState(null);
-                // Reset race mode when returning to league selection
-                resetPredictions();
-              }}
-              className="mt-1 text-xs xs:text-sm text-accent hover:text-accent-hover transition-transform hover:scale-105"
-            >
-              <span className="text-sm xs:text-base">←</span> Back to leagues
-            </button>
+        {showLeagueHeader && leagueInfo ? (
+          <header className="mx-2 border-b border-neutral-800 pb-4 sm:mx-0 sm:pb-6">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-1 sm:gap-2">
+                {leagueBackButton}
+                <Image
+                  src={leagueInfo.image}
+                  alt=""
+                  width={64}
+                  height={64}
+                  className="size-11 shrink-0 object-contain sm:size-16"
+                  loading="eager"
+                />
+                <h1 className="text-sm font-semibold leading-tight text-primary min-[375px]:text-base sm:text-2xl">{leagueInfo.name}</h1>
+              </div>
+              <div className="shrink-0 text-right">
+                <p className="text-[11px] font-semibold text-primary sm:text-base">Season {FOOTBALL_SEASON_LABEL}</p>
+                <p className="mt-1 text-[10px] text-neutral-300 sm:text-sm">
+                  Last Updated: <span className="max-[375px]:block">{updatedAt ? new Date(updatedAt).toLocaleDateString('en-GB') : '—'}</span>
+                </p>
+              </div>
+            </div>
+          </header>
+        ) : (
+          <div className="flex justify-between items-center mb-8">
+            <div className="ml-6 sm:ml-0">
+              <h1 className="text-xl xs:text-2xl sm:text-3xl md:text-4xl font-bold text-primary">
+                {leagueInfo && (
+                  <span className="flex items-center gap-2 sm:gap-4">
+                    <Image
+                      src={leagueInfo.image}
+                      alt={leagueInfo.name}
+                      width={92}
+                      height={92}
+                      className="size-12 max-h-14 max-w-14 xs:size-15 sm:size-19 md:size-23 object-contain"
+                    />
+                    <span className={`${isMobileLConstrainedView ? 'text-2xl' : 'text-lg xs:text-xl'} sm:text-2xl md:text-3xl font-bold text-primary`}>{leagueInfo.name}</span>
+                  </span>
+                )}
+              </h1>
+              {leagueBackButton}
+            </div>
           </div>
-        </div>
+        )}
 
         {(!showPredictions && !showModeSelection) || isViewingStandings ? (
-          <div className="bg-card rounded-lg p-2 sm:p-6 my-6 sm:my-10 ml-1 mr-1 sm:ml-0">
+          <div className="bg-card rounded-lg p-2 sm:p-6 my-4 sm:my-6 mx-1 sm:mx-0">
             <div className="mb-2 sm:mb-4">
               <div className="flex flex-row justify-between items-center mb-2 sm:mb-4 gap-2 sm:gap-4 relative">
                 <div className="flex items-center gap-2 sm:gap-3">
                 <h2
                   className={
-                      `text-base sm:text-xl font-semibold sm:font-bold text-primary flex items-center gap-2 sm:gap-3 mb-2 sm:mb-0`
+                      `text-base sm:text-xl font-semibold sm:font-bold text-primary flex items-center gap-2 sm:gap-3`
                   }
                 >
                   {isViewingStandings || viewingFromMatchday 
@@ -3091,11 +3139,8 @@ export default function Home() {
                                       setIsDropdownOpen(prev => !prev);
                                     }}
                                     disabled={loading}
-                                    className={`appearance-none bg-transparent text-[#f7e479] border-2 border-[#f7e479] rounded-full px-3 sm:px-4 text-xs sm:text-sm font-semibold cursor-pointer hover:bg-[#f7e479] hover:text-black transition-all duration-300 focus:outline-none focus:bg-[#f7e479] focus:text-black pr-6 sm:pr-8 flex items-center justify-center ${
-                                      selectedHistoricalMatchday === null 
-                                        ? 'w-[100px] sm:w-[180px] h-auto min-h-[28px] sm:h-[36px] py-1 sm:py-0 whitespace-normal sm:whitespace-nowrap leading-tight' 
-                                        : 'w-[160px] sm:w-[180px] h-[28px] sm:h-[36px] whitespace-nowrap'
-                                    }`}
+                                    aria-expanded={isDropdownOpen}
+                                    className="flex min-h-9 sm:min-h-10 items-center justify-center rounded-lg border border-[#f7e479] bg-transparent pl-1.5 pr-5 text-[11px] font-semibold leading-tight text-[#f7e479] transition-colors hover:bg-[#f7e479] hover:text-black focus-visible:outline-[#f7e479] aria-expanded:bg-[#f7e479] aria-expanded:text-black sm:pl-3 sm:pr-9 sm:text-sm"
                                   >
                                     {selectedHistoricalMatchday
                                       ? `Matchday ${selectedHistoricalMatchday}`
@@ -3261,43 +3306,16 @@ export default function Home() {
                       Summary
                     </button>
                   )}
-                  {!isViewingStandings && selectedLeague && (() => {
-                    const seasonComplete = isLeagueSeasonComplete(
-                      selectedLeague,
-                      currentMatchday,
-                      standings
-                    );
-
-                    if (seasonComplete) {
-                      return (
-                        <button
-                          type="button"
-                          onClick={() => handleStartPredictions()}
-                          disabled={loading}
-                          className="px-4 py-1 text-xs sm:px-8 sm:py-2 sm:text-base bg-transparent text-[#f7e479] border-2 border-[#f7e479] rounded-full hover:bg-[#f7e479] hover:text-black transition-all duration-300 font-semibold h-auto min-h-[28px] sm:h-[36px] flex items-center justify-center leading-tight disabled:opacity-50"
-                        >
-                          <span className="block sm:hidden">
-                            Start<br />Forecasting
-                          </span>
-                          <span className="hidden sm:inline">Start Forecasting</span>
-                        </button>
-                      );
-                    }
-
-                    return (
-                      <button
-                        type="button"
-                        onClick={() => handleStartPredictions()}
-                        disabled={loading}
-                        className="px-4 py-1 text-xs sm:px-8 sm:py-2 sm:text-base bg-transparent text-[#f7e479] border-2 border-[#f7e479] rounded-full hover:bg-[#f7e479] hover:text-black transition-all duration-300 font-semibold h-auto min-h-[28px] sm:h-[36px] flex items-center justify-center leading-tight disabled:opacity-50"
-                      >
-                        <span className="block sm:hidden">
-                          Start<br />Forecasting
-                        </span>
-                        <span className="hidden sm:inline">Start Forecasting</span>
-                      </button>
-                    );
-                  })()}
+                  {!isViewingStandings && selectedLeague && (
+                    <button
+                      type="button"
+                      onClick={() => handleStartPredictions()}
+                      disabled={loading}
+                      className="flex min-h-9 sm:min-h-10 items-center justify-center gap-1 rounded-lg bg-[#f7e479] px-1.5 py-1 text-[11px] font-semibold leading-tight text-black transition-colors hover:bg-[#ffed93] focus-visible:outline-[#f7e479] disabled:opacity-50 sm:gap-2 sm:px-3 sm:text-sm"
+                    >
+                      Start Forecasting
+                    </button>
+                  )}
                 </div>
               </div>
             </div>
@@ -3510,7 +3528,7 @@ export default function Home() {
         ) : showModeSelection ? (
           <>
             {isReplayForecast && selectedLeague && (
-              <div className="mb-2 sm:mb-3 flex flex-col items-center gap-2 px-2">
+              <div className="mt-4 flex flex-col items-center gap-2 px-2">
                 <p className="text-sm sm:text-base font-bold text-[#f7e479]">
                   {getFootballSeasonLabel()} Season Over
                 </p>
@@ -3526,7 +3544,6 @@ export default function Home() {
               leagueCode={selectedLeague || ''}
               standings={isReplayForecast && replayInitialStandings ? replayInitialStandings : standings}
               onModeSelect={handleModeSelect}
-              compact={isReplayForecast}
             />
           </>
         ) : (

@@ -34,6 +34,7 @@ export async function GET(request: Request) {
       return NextResponse.json({
         standings: leagueData.standings,
         currentMatchday: leagueData.currentMatchday,
+        lastUpdated: leagueData.lastUpdated,
         matches: leagueData.matches, // Include matches so frontend can use them
         success: true,
         source: leagueData.source === 'cache' ? 'upstash_redis_cache' : 'api'

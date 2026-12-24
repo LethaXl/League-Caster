@@ -385,7 +385,7 @@ export const updateStandings = (
 };
 
 // New function to get combined league data (standings and current matchday) in a single request
-export const getLeagueData = async (leagueCode: string): Promise<{ standings: Standing[], currentMatchday: number }> => {
+export const getLeagueData = async (leagueCode: string): Promise<{ standings: Standing[], currentMatchday: number, lastUpdated?: number }> => {
   return queueRequest(async () => {
     const response = await api.get('', {
       params: {
@@ -407,13 +407,14 @@ export const getLeagueData = async (leagueCode: string): Promise<{ standings: St
     
     return {
       standings: mappedStandings,
+      lastUpdated: response.data.lastUpdated,
       currentMatchday: response.data.currentMatchday
     };
   });
 };
 
 // Function to get all leagues data in a single request
-export const getAllLeaguesData = async (): Promise<Record<string, { standings: Standing[], currentMatchday: number, matches: Match[] }>> => {
+export const getAllLeaguesData = async (): Promise<Record<string, { standings: Standing[], currentMatchday: number, matches: Match[], lastUpdated?: number }>> => {
   return queueRequest(async () => {
     const response = await api.get('', {
       params: {
@@ -422,9 +423,10 @@ export const getAllLeaguesData = async (): Promise<Record<string, { standings: S
     });
     
     // Apply team name mappings to all standings and matches
-    const mappedLeagues: Record<string, { standings: Standing[], currentMatchday: number, matches: Match[] }> = {};
+    const mappedLeagues: Record<string, { standings: Standing[], currentMatchday: number, matches: Match[], lastUpdated?: number }> = {};
     
     interface LeagueData {
+      lastUpdated?: number;
       standings?: Standing[];
       currentMatchday?: number;
       matches?: Match[];
@@ -471,7 +473,8 @@ export const getAllLeaguesData = async (): Promise<Record<string, { standings: S
       mappedLeagues[leagueCode] = {
         standings: mappedStandings || [],
         currentMatchday,
-        matches: mappedMatches
+        matches: mappedMatches,
+        lastUpdated: typedLeagueData.lastUpdated
       };
     });
     
