@@ -1060,8 +1060,8 @@ export default function PredictionSummary({
   const renderMobileView = () => {
     return (
       <div className={shouldCenterSummaryLayout ? 'flex flex-col items-center justify-center w-full min-h-[80vh]' : ''}>
-        {/* Forecast Summary Heading */}
-        <h2 className={`text-center font-bold text-[#f7e479] mb-4 ${isMobileSConstrainedView ? 'text-base' : isMobileMConstrainedView ? 'text-lg' : 'text-xl'}`}>
+        {/* Cover fractional scroll-edge rounding without moving the table. */}
+        <h2 className={`relative z-40 w-full bg-[#111111] pb-4 text-center font-bold text-[#f7e479] after:absolute after:inset-x-0 after:top-full after:h-px after:bg-[#111111] after:pointer-events-none ${isMobileSConstrainedView ? 'text-base' : isMobileMConstrainedView ? 'text-lg' : 'text-xl'}`}>
           Forecast Summary
         </h2>
         <div
@@ -1071,7 +1071,7 @@ export default function PredictionSummary({
         >
         <div className="pl-0 pr-2">
         <table className="border-separate border-spacing-0 w-auto bg-[#111111]">
-          <thead className="sticky top-0 z-20 bg-[#111111]">
+          <thead className="sticky top-0 z-30 bg-[#111111]">
             <tr>
               <th className={`sticky left-0 z-30 bg-[#111111] px-0 py-1.5 border-r border-[#2a2a2a] border-b border-[#2a2a2a] ${isTabletSmallConstrainedView ? 'w-[70px] min-w-[70px] max-w-[70px]' : isMediumConstrainedView ? 'w-[75px] min-w-[75px] max-w-[75px]' : isMobileSConstrainedView ? 'w-[40px] min-w-[40px] max-w-[40px]' : isMobileMConstrainedView ? 'w-[42px] min-w-[42px] max-w-[42px]' : (isMobileXLConstrainedView || isMobileLConstrainedView) ? 'w-[45px] min-w-[45px] max-w-[45px]' : 'min-w-[45px] max-w-[45px]'}`} style={{ boxShadow: '4px 0 8px rgba(0,0,0,0.8), 2px 0 4px rgba(0,0,0,0.6)' }}>
                 <div className="flex items-center justify-center">
@@ -1095,7 +1095,7 @@ export default function PredictionSummary({
                 return (
                   <th
                     key={teamId}
-                    className={`sticky top-0 ${isFirstTeam && (isTabletSmallConstrainedView || isMediumConstrainedView) ? 'z-31' : 'z-25'} bg-[#111111] px-1 py-1.5 text-center border-b border-[#2a2a2a] whitespace-nowrap ${isMobileView ? '' : sortedTeamIds.length <= 2 ? (isTabletSmallConstrainedView || isMediumConstrainedView ? 'min-w-[85px]' : 'min-w-[130px]') : sortedTeamIds.length === 3 ? (isTabletSmallConstrainedView || isMediumConstrainedView ? 'min-w-[70px]' : 'min-w-[110px]') : sortedTeamIds.length >= 4 && sortedTeamIds.length <= 10 ? '' : sortedTeamIds.length > 10 ? (isTabletSmallConstrainedView || isMediumConstrainedView ? 'w-[28px] min-w-[28px] max-w-[28px]' : 'min-w-[60px] max-w-[70px]') : (isTabletSmallConstrainedView || isMediumConstrainedView ? 'w-[28px] min-w-[28px] max-w-[28px]' : 'min-w-[60px] max-w-[70px]')}`}
+                    className={`relative ${isFirstTeam && (isTabletSmallConstrainedView || isMediumConstrainedView) ? 'z-31' : 'z-25'} bg-[#111111] px-1 py-1.5 text-center border-b border-[#2a2a2a] whitespace-nowrap ${isMobileView ? '' : sortedTeamIds.length <= 2 ? (isTabletSmallConstrainedView || isMediumConstrainedView ? 'min-w-[85px]' : 'min-w-[130px]') : sortedTeamIds.length === 3 ? (isTabletSmallConstrainedView || isMediumConstrainedView ? 'min-w-[70px]' : 'min-w-[110px]') : sortedTeamIds.length >= 4 && sortedTeamIds.length <= 10 ? '' : sortedTeamIds.length > 10 ? (isTabletSmallConstrainedView || isMediumConstrainedView ? 'w-[28px] min-w-[28px] max-w-[28px]' : 'min-w-[60px] max-w-[70px]') : (isTabletSmallConstrainedView || isMediumConstrainedView ? 'w-[28px] min-w-[28px] max-w-[28px]' : 'min-w-[60px] max-w-[70px]')}`}
                     style={{
                       ...(isFirstTeam && (isTabletSmallConstrainedView || isMediumConstrainedView) ? { zIndex: 31 } : {}),
                       ...(isMobileView && isSmallMobileView && sortedTeamIds.length > 6 && allMatchdays.length < 7 ? { maxWidth: '60px' } : {}),

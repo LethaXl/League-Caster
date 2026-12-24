@@ -236,6 +236,7 @@ export default function Home() {
     isViewingStandings,
     setIsViewingStandings,
     predictedStandings,
+    setPredictedStandings,
     currentMatchday,
     resetPredictions,
     setCurrentMatchday,
@@ -2875,15 +2876,28 @@ export default function Home() {
 
   const leagueInfo = LEAGUES.find(league => league.code === selectedLeague);
   const updatedAt = updatedByLeague[selectedLeague];
+  const onCurrentStandings = !showModeSelection && !showPredictions && !isViewingStandings &&
+    viewingFromMatchday === null && selectedHistoricalMatchday === null;
   const leagueBackButton = (
     <button
       onClick={() => {
-        if (showModeSelection) {
+        if (!onCurrentStandings) {
           setShowModeSelection(false);
+          setShowPredictions(false);
+          setIsViewingStandings(false);
+          setViewingFromMatchday(null);
+          setSelectedHistoricalMatchday(null);
+          setHistoricalStandings([]);
+          setIsComparing(false);
+          setIsDropdownOpen(false);
           setIsReplayForecast(false);
           setReplayInitialStandings(null);
           setIsReplayMdDropdownOpen(false);
           setReplayForecastState(null);
+          setIsRaceMode(false);
+          setSelectedTeamIds([]);
+          setPredictedStandings([]);
+          setPredictedStandingsByMatchday(new Map());
           const liveMatchday = matchdayCache.current.get(selectedLeague);
           if (liveMatchday !== undefined) setCurrentMatchday(liveMatchday);
           return;
@@ -2908,7 +2922,7 @@ export default function Home() {
         // Reset race mode when returning to league selection
         resetPredictions();
       }}
-      aria-label={showModeSelection ? "Back to standings" : "Back to leagues"}
+      aria-label={onCurrentStandings ? "Back to leagues" : "Back to current standings"}
       className="relative -ml-2 -mr-4 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-300 transition-colors hover:text-white focus-visible:outline-white sm:-mr-5"
     >
       <svg aria-hidden="true" className="size-4 sm:size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round">
@@ -3196,7 +3210,7 @@ export default function Home() {
                       )}
                 </h2>
                 </div>
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+                <div className="flex items-center gap-2 sm:gap-3">
                   {isViewingStandings && !loading && viewingFromMatchday && (() => {
                     const leagueMaxMd = selectedLeague === 'CL' ? 8 : (selectedLeague === 'BL1' || selectedLeague === 'FL1') ? 34 : 38;
                     
@@ -3250,9 +3264,9 @@ export default function Home() {
                             clearForecastFormsCache(selectedLeague);
                           }
                       }}
-                      className={primaryButtonClass}
+                      className={`${primaryButtonClass} min-w-16`}
                     >
-                      Back to Predictions
+                      Resume
                     </button>
                     );
                   })()}
