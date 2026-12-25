@@ -2954,7 +2954,7 @@ export default function Home() {
               </div>
               <div className="shrink-0 text-right">
                 <p className="text-[11px] font-semibold text-primary sm:text-base">Season {FOOTBALL_SEASON_LABEL}</p>
-                <p className="mt-1 text-[10px] text-neutral-300 sm:text-sm">
+                <p className="mt-1 text-[8px] text-neutral-300 sm:text-xs">
                   Last Updated: <span className="max-[375px]:block">{updatedAt ? new Date(updatedAt).toLocaleDateString('en-GB') : '—'}</span>
                 </p>
               </div>
