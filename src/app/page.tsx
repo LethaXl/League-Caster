@@ -2878,50 +2878,53 @@ export default function Home() {
   const updatedAt = updatedByLeague[selectedLeague];
   const onCurrentStandings = !showModeSelection && !showPredictions && !isViewingStandings &&
     viewingFromMatchday === null && selectedHistoricalMatchday === null;
+  const navigateBack = () => {
+    if (!onCurrentStandings) {
+      setShowModeSelection(false);
+      setShowPredictions(false);
+      setIsViewingStandings(false);
+      setViewingFromMatchday(null);
+      setSelectedHistoricalMatchday(null);
+      setHistoricalStandings([]);
+      setIsComparing(false);
+      setIsDropdownOpen(false);
+      setIsReplayForecast(false);
+      setReplayInitialStandings(null);
+      setIsReplayMdDropdownOpen(false);
+      setReplayForecastState(null);
+      setIsRaceMode(false);
+      setSelectedTeamIds([]);
+      setPredictedStandings([]);
+      setPredictedStandingsByMatchday(new Map());
+      const liveMatchday = matchdayCache.current.get(selectedLeague);
+      if (liveMatchday !== undefined) setCurrentMatchday(liveMatchday);
+      return;
+    }
+
+    // Clear the initialFetchDone flags for all leagues
+    ['PL', 'BL1', 'FL1', 'SA', 'PD', 'CL'].forEach(league => {
+      localStorage.removeItem(`${league}_initialFetchDone`);
+    });
+    setSelectedLeague(null);
+    setShowPredictions(false);
+    setShowModeSelection(false);
+    setIsViewingStandings(false);
+    setViewingFromMatchday(null);
+    setSelectedHistoricalMatchday(null);
+    setHistoricalStandings([]);
+    // Clear predicted standings map when going back to league selection
+    setPredictedStandingsByMatchday(new Map());
+    setIsReplayForecast(false);
+    setReplayInitialStandings(null);
+    setReplayForecastState(null);
+    // Reset race mode when returning to league selection
+    resetPredictions();
+  };
+
   const leagueBackButton = (
     <button
-      onClick={() => {
-        if (!onCurrentStandings) {
-          setShowModeSelection(false);
-          setShowPredictions(false);
-          setIsViewingStandings(false);
-          setViewingFromMatchday(null);
-          setSelectedHistoricalMatchday(null);
-          setHistoricalStandings([]);
-          setIsComparing(false);
-          setIsDropdownOpen(false);
-          setIsReplayForecast(false);
-          setReplayInitialStandings(null);
-          setIsReplayMdDropdownOpen(false);
-          setReplayForecastState(null);
-          setIsRaceMode(false);
-          setSelectedTeamIds([]);
-          setPredictedStandings([]);
-          setPredictedStandingsByMatchday(new Map());
-          const liveMatchday = matchdayCache.current.get(selectedLeague);
-          if (liveMatchday !== undefined) setCurrentMatchday(liveMatchday);
-          return;
-        }
-
-        // Clear the initialFetchDone flags for all leagues
-        ['PL', 'BL1', 'FL1', 'SA', 'PD', 'CL'].forEach(league => {
-          localStorage.removeItem(`${league}_initialFetchDone`);
-        });
-        setSelectedLeague(null);
-        setShowPredictions(false);
-        setShowModeSelection(false);
-        setIsViewingStandings(false);
-        setViewingFromMatchday(null);
-        setSelectedHistoricalMatchday(null);
-        setHistoricalStandings([]);
-        // Clear predicted standings map when going back to league selection
-        setPredictedStandingsByMatchday(new Map());
-        setIsReplayForecast(false);
-        setReplayInitialStandings(null);
-        setReplayForecastState(null);
-        // Reset race mode when returning to league selection
-        resetPredictions();
-      }}
+      type="button"
+      onClick={navigateBack}
       aria-label={onCurrentStandings ? "Back to leagues" : "Back to current standings"}
       className="relative -ml-2 -mr-4 inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-neutral-300 transition-colors hover:text-white focus-visible:outline-white sm:-mr-5"
     >
